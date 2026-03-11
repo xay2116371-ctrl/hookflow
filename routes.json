@@ -1,0 +1,58 @@
+{
+  "routes": [
+    {
+      "name": "紧急告警",
+      "description": "严重级别的告警发送到所有渠道",
+      "condition": {
+        "field": "severity",
+        "operator": "equals",
+        "value": "critical"
+      },
+      "targets": ["telegram", "discord", "dingtalk"],
+      "template": "🚨 *紧急告警*\n\n事件：{{event}}\n消息：{{message}}\n时间：{{timestamp}}"
+    },
+    {
+      "name": "部署通知",
+      "description": "部署相关事件发送到 Discord 和 Slack",
+      "condition": {
+        "field": "event",
+        "operator": "starts_with",
+        "value": "deploy"
+      },
+      "targets": ["discord", "slack"],
+      "template": "🚀 *部署通知*\n\n{{event}}: {{message}}"
+    },
+    {
+      "name": "GitHub 推送",
+      "description": "GitHub push 事件单独路由",
+      "condition": {
+        "field": "event",
+        "operator": "equals",
+        "value": "github.push"
+      },
+      "targets": ["discord"],
+      "template": "📦 *GitHub Push*\n\n仓库：{{field.repository}}\n分支：{{field.ref}}\n提交者：{{field.committer}}"
+    },
+    {
+      "name": "支付成功",
+      "description": "Stripe 支付成功通知",
+      "condition": {
+        "field": "event",
+        "operator": "equals",
+        "value": "stripe.payment_intent.succeeded"
+      },
+      "targets": ["telegram", "slack"],
+      "template": "💰 *支付成功*\n\n金额：{{field.amount}}\n客户：{{field.customer}}"
+    },
+    {
+      "name": "默认路由",
+      "description": "未匹配其他规则的事件发送到 Discord",
+      "condition": {
+        "field": "*",
+        "operator": "match_all"
+      },
+      "targets": ["discord"],
+      "template": "📬 {{event}}\n\n{{message}}"
+    }
+  ]
+}
